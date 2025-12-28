@@ -1,10 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
 import { ResponseData } from "src/global/globalClass";
 import { CategoryService } from "./category.service";
-import { HttpMessage, HttpStatus } from "src/global/globalEnum";
+import { HttpMessage, HttpStatus, Role } from "src/global/globalEnum";
 import { CategoryModel } from "src/models/category.model";
 import { CategoryDto } from "src/dto/category.dto";
 import { ApiTags } from "@nestjs/swagger";
+import { Roles } from "src/constant/decorator";
 
 @ApiTags('Category')
 @Controller('category')
@@ -12,6 +13,7 @@ export class CategoryController {
     constructor(private readonly categoryService: CategoryService) { }
 
     @Get()
+    @Roles(Role.ADMIN)
     async getAll(): Promise<ResponseData<CategoryModel[]>> {
         try {
             return new ResponseData<CategoryModel[]>(
@@ -46,6 +48,7 @@ export class CategoryController {
     }
 
     @Get('/:id')
+    @Roles(Role.USER)
     async getDetailCategory(@Param('id') id: number): Promise<ResponseData<CategoryModel | null>> {
         try {
             return new ResponseData<CategoryModel | null>(

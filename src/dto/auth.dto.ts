@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum, IsNotEmpty, MinLength } from "class-validator";
+import { IsEmail, IsEnum, IsNotEmpty, IsOptional, MinLength } from "class-validator";
 import { Role } from "src/global/globalEnum";
 
 export class AuthenticationDto {
@@ -37,6 +37,11 @@ export class AuthPayloadDto {
     password: string;
 
     permission?: Role;
+
+    @IsOptional()
+    @IsEmail({}, { message: 'Email must be a valid email address' })
+    @ApiProperty({ required: false, example: null })
+    email?: string;
 }
 
 export class AuthPermission {

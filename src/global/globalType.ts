@@ -3,3 +3,8 @@ export type ResponseType<T> = {
     statusCode?: number;
     message?: string;
 }
+
+export type MetaParams = {
+    search: string,
+    page: string,
+}

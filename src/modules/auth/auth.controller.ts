@@ -1,7 +1,7 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AuthenticationDto, AuthPayloadDto, AuthPermission, AuthResponseDto } from 'src/dto/auth.dto';
+import { AuthPayloadDto, AuthPermission, AuthResponseDto } from 'src/dto/auth.dto';
 import { ResponseData } from 'src/global/globalClass';
 import { HttpMessage, HttpStatus } from 'src/global/globalEnum';
 import { ResponseType } from 'src/global/globalType';

@@ -15,6 +15,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { jwtConstant } from './constant/constant';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './modules/auth/auth.guard';
+import { RolesGuard } from './modules/auth/roles.guard';
+import { dataSourceOptions } from 'db/data-source';
 
 @Module({
   imports: [
@@ -22,21 +24,25 @@ import { AuthGuard } from './modules/auth/auth.guard';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        //Can use Joi to validate .env file
-        type: configService.get<'postgres'>('DB_TYPE'),
-        host: configService.get<string>('DB_HOST'),
-        port: configService.get<number>('DB_PORT'),
-        username: configService.get<string>('DB_USERNAME'),
-        password: configService.get<string>('DB_PASSWORD'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [ProductEntity, CategoryEntity, UserEntity],
-        synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-        logging: true,
-      }),
+    // TypeOrmModule.forRootAsync({
+    //   imports: [ConfigModule],
+    //   inject: [ConfigService],
+    //   useFactory: (configService: ConfigService) => ({
+    //     //Can use Joi to validate .env file
+    //     type: configService.get<'postgres'>('DB_TYPE'),
+    //     host: configService.get<string>('DB_HOST'),
+    //     port: configService.get<number>('DB_PORT'),
+    //     username: configService.get<string>('DB_USERNAME'),
+    //     password: configService.get<string>('DB_PASSWORD'),
+    //     database: configService.get<string>('DB_NAME'),
+    //     entities: [ProductEntity, CategoryEntity, UserEntity],
+    //     synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+    //     logging: true,
+    //   }),
+    // }),
+    TypeOrmModule.forRoot({
+      ...dataSourceOptions,
+      entities: [ProductEntity, CategoryEntity, UserEntity],
     }),
     JwtModule.register({
       global: true,
@@ -54,6 +60,10 @@ import { AuthGuard } from './modules/auth/auth.guard';
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide:  APP_GUARD,
+      useClass: RolesGuard,
     }
   ],
 })

@@ -6,6 +6,7 @@ import { ProductModel } from 'src/models/product.model';
 import { Repository } from 'typeorm';
 import { CategoryService } from '../categories/category.service';
 import type { IProductRepository } from 'src/interface/IProdcutRepository';
+import { MetaParams } from 'src/global/globalType';
 
 @Injectable()
 export class ProductService {
@@ -32,5 +33,9 @@ export class ProductService {
 
     async deleteProduct(id: number): Promise<boolean> {
         return await this.productRepository.delete(id);
+    }
+
+    async findProductHome(meta: MetaParams): Promise<ProductModel[]> {
+        return this.productRepository.findProductHome(meta)
     }
 }

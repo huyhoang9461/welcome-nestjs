@@ -3,9 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ProductDto } from 'src/dto/product.dto';
 import { ProductEntity } from 'src/entities/product.entity';
 import { ProductModel } from 'src/models/product.model';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { CategoryService } from '../categories/category.service';
 import { IProductRepository } from 'src/interface/IProdcutRepository';
+import { MetaParams } from 'src/global/globalType';
 
 @Injectable()
 export class productRepository implements IProductRepository {
@@ -76,5 +77,32 @@ export class productRepository implements IProductRepository {
     async delete(id: number): Promise<boolean> {
         const result = await this.productRepository.delete(id);
         return result.affected != null && result.affected > 0;
+    }
+
+    async findProductHome(meta: MetaParams): Promise<ProductModel[]> {
+        const limit = 3;
+        const start = (Number(meta.page) - 1) * limit;
+        const [products, total] = await this.productRepository.findAndCount({
+            where: meta.search ? {
+                productName: ILike(`%${meta.search}%`)
+            } : {},
+            skip: start,
+            take: limit,
+            order: {
+                id: 'ASC',
+            },
+            relations: ['category']
+        })
+
+        const productModels: ProductModel[] = products.map((productEntity) => {
+            return new ProductModel({
+                id: productEntity.id,
+                productName: productEntity.productName,
+                price: productEntity.price,
+                categoryId: productEntity.category?.id
+            });
+        });
+
+        return productModels;
     }
 }
